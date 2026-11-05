@@ -38,7 +38,7 @@
             </x-nawasara-ui::empty-state>
         @else
             <x-nawasara-ui::table
-                :headers="['Nama', 'Lokasi', 'Koordinat', 'Status', 'Aksi']"
+                :headers="['Nama', 'Lokasi', 'Koordinat', 'Aksi']"
                 stickyLast>
                 <x-slot:table>
                     @foreach ($this->points as $point)
@@ -50,6 +50,19 @@
                                         <x-nawasara-ui::badge color="neutral">nonaktif</x-nawasara-ui::badge>
                                     @endunless
                                 </div>
+                                {{-- Status di bawah nama, bukan kolom sendiri: terlihat tanpa menggulir ke kanan. --}}
+                                <div class="mt-1">
+                                    {{-- Klik badge = toggle status cepat (tanpa modal) --}}
+                                    <button type="button" wire:click="toggleStatus({{ $point->id }})"
+                                        class="transition-opacity hover:opacity-80"
+                                        title="Klik untuk ubah status">
+                                        @if ($point->isConnected())
+                                            <x-nawasara-ui::badge color="success" icon="lucide-wifi">terhubung</x-nawasara-ui::badge>
+                                        @else
+                                            <x-nawasara-ui::badge color="danger" icon="lucide-wifi-off">tidak terhubung</x-nawasara-ui::badge>
+                                        @endif
+                                    </button>
+                                </div>
                             </td>
                             <td class="px-6 py-4 text-sm text-gray-600 dark:text-neutral-400">
                                 {{ $point->location ?: '—' }}
@@ -60,18 +73,6 @@
                                 @else
                                     <span class="text-gray-400 dark:text-neutral-600">belum diisi</span>
                                 @endif
-                            </td>
-                            <td class="px-6 py-4 text-sm">
-                                {{-- Klik badge = toggle status cepat (tanpa modal) --}}
-                                <button type="button" wire:click="toggleStatus({{ $point->id }})"
-                                    class="transition-opacity hover:opacity-80"
-                                    title="Klik untuk ubah status">
-                                    @if ($point->isConnected())
-                                        <x-nawasara-ui::badge color="success" icon="lucide-wifi">terhubung</x-nawasara-ui::badge>
-                                    @else
-                                        <x-nawasara-ui::badge color="danger" icon="lucide-wifi-off">tidak terhubung</x-nawasara-ui::badge>
-                                    @endif
-                                </button>
                             </td>
                             <td class="px-6 py-4">
                                 <div class="flex justify-end gap-1">
