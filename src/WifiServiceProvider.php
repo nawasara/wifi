@@ -19,6 +19,8 @@ class WifiServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->loadRoutesFrom(__DIR__.'/../routes/web.php');
+        $this->loadRoutesFrom(__DIR__.'/../routes/portal.php');
+        $this->registerVaultGroup();
         $this->loadViewsFrom(__DIR__.'/../resources/views', 'nawasara-wifi');
         $this->loadMigrationsFrom(__DIR__.'/../database/migrations');
 
@@ -30,6 +32,29 @@ class WifiServiceProvider extends ServiceProvider
         $this->registerLivewire();
         $this->registerApiScopes();
         $this->registerApiRoutes();
+    }
+
+    /**
+     * Group Vault `wifi-sso` didaftarkan dari sini, bukan di config
+     * nawasara-vault, supaya spike ini cukup satu rilis paket. boot() berjalan
+     * setelah semua register(), jadi config vault sudah ter-merge.
+     */
+    protected function registerVaultGroup(): void
+    {
+        if (config()->has('nawasara-vault.groups.wifi-sso')) {
+            return;
+        }
+
+        config()->set('nawasara-vault.groups.wifi-sso', [
+            'label' => 'WiFi: Login SSO Warga',
+            'icon' => 'lucide-wifi',
+            'test' => \Nawasara\Wifi\Services\Sso\OidcClient::class.'@testConnection',
+            'fields' => [
+                'client_id' => ['label' => 'Client ID', 'type' => 'text', 'placeholder' => 'wifi-portal'],
+                'client_secret' => ['label' => 'Client Secret', 'type' => 'password'],
+                'router_token' => ['label' => 'Token Router', 'type' => 'password'],
+            ],
+        ]);
     }
 
     /**

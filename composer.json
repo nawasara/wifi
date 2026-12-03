@@ -34,7 +34,8 @@
         "spatie/laravel-activitylog": "^4.0",
         "nawasara/ui": "*",
         "livewire/livewire": "^3.0",
-        "nawasara/auth-primitives": "*"
+        "nawasara/auth-primitives": "*",
+        "nawasara/vault": "*"
     },
     "extra": {
         "laravel": {
