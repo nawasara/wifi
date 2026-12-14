@@ -45,6 +45,10 @@
     var url = @json(route('nawasara-wifi.portal.status', $token));
     var msg = document.getElementById('msg');
     var tries = 0;
+    // `delivered` hanya berarti router sudah mengambil izin; login di router
+    // bisa saja gagal sesudahnya. "Tersambung" baru ditulis saat router
+    // melaporkan sesi aktif (`active`, dari laporan pemakaian).
+    var MAX_TRIES = 45;
 
     function done(text, ok) {
         document.getElementById('spinner').style.display = 'none';
@@ -58,15 +62,22 @@
         fetch(url, { headers: { 'Accept': 'application/json' } })
             .then(function (r) { return r.json(); })
             .then(function (d) {
-                if (d.status === 'delivered' || d.status === 'active') {
+                if (d.status === 'active') {
                     done('Tersambung. Internet Anda sudah aktif.', true);
-                } else if (tries < 30) {
+                    return;
+                }
+                if (d.status === 'delivered') {
+                    msg.textContent = 'Router sedang mengaktifkan internet Anda...';
+                }
+                if (tries < MAX_TRIES) {
                     setTimeout(poll, 2000);
                 } else {
                     done('Aktivasi belum selesai. Sambungkan ulang ke WiFi lalu coba lagi.', false);
                 }
             })
-            .catch(function () { if (tries < 30) setTimeout(poll, 2000); });
+            // Saat router memindahkan sesi dari trial ke akun Anda, koneksi
+            // putus sesaat; permintaan yang gagal dicoba lagi.
+            .catch(function () { if (tries < MAX_TRIES) setTimeout(poll, 2000); });
     }
 
     setTimeout(poll, 2000);

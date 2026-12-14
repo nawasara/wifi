@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="pragma" content="no-cache">
+<meta http-equiv="expires" content="-1">
+<title>WiFi Gratis Kominfo Ponorogo</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#0f172a;
+background:#0f172a url(bg-reog.jpg) center/cover no-repeat;display:flex;align-items:center;justify-content:center;padding:16px}
+.card{width:100%;max-width:380px;background:#fff;border-radius:20px;padding:28px 24px;text-align:center;box-shadow:0 10px 40px rgba(0,0,0,.35)}
+.logo{width:64px;height:64px;object-fit:contain}
+h1{font-size:20px;margin:12px 0 6px}
+p{font-size:14px;color:#475569;line-height:1.5;margin:0 0 20px}
+.err{background:#fef2f2;color:#b91c1c;border-radius:10px;padding:10px;font-size:13px;margin-bottom:16px}
+button{width:100%;border:0;border-radius:999px;padding:14px;font-size:16px;font-weight:600;cursor:pointer;
+background:#1a73e8;color:#fff}
+small{display:block;margin-top:16px;font-size:12px;color:#64748b}
+</style>
+</head>
+<body>
+<div class="card">
+  <img class="logo" src="logo-pemkab.png" alt="">
+  <h1>WiFi Gratis Kominfo Ponorogo</h1>
+  <p>Masuk dengan akun Google Anda untuk mulai berinternet.</p>
+  $(if error)<div class="err">$(error)</div>$(endif)
+  <!-- Login trial dulu supaya HP bisa membuka halaman Google, lalu portal
+       Nawasara mencatat identitasnya dan router menarik izin login. -->
+  <form action="$(link-login-only)" method="post">
+    <input type="hidden" name="username" value="T-$(mac)">
+    <input type="hidden" name="dst" value="https://nawasara.ponorogo.go.id/nawasara-wifi/portal?router=ujicoba&amp;mac=$(mac)&amp;ip=$(ip)">
+    <button type="submit">Masuk dengan Google</button>
+  </form>
+  <small>Tanpa login Google, internet hanya terbuka 5 menit.<br>Diskominfo Kabupaten Ponorogo</small>
+</div>
+</body>
+</html>

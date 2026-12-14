@@ -28,8 +28,18 @@ class SsoRouterScriptTest extends TestCase
         $s = RouterScript::grant('W-14857F21A322', str_repeat('a', 24), self::MAC, '192.168.55.20');
 
         $this->assertStringContainsString('/ip hotspot active login user="W-14857F21A322"', $s);
-        $this->assertStringContainsString('mac-address="'.self::MAC.'" ip="192.168.55.20"', $s);
         $this->assertSame(4, substr_count($s, ':do {'));
+    }
+
+    public function test_alamat_login_dicari_dari_host_lewat_mac(): void
+    {
+        // Server hotspot ber-address-pool: IP dari halaman login adalah alamat
+        // terjemahan, dan `active login` dengan alamat itu gagal "unknown host IP".
+        $s = RouterScript::grant('W-14857F21A322', str_repeat('a', 24), self::MAC, '192.168.55.20');
+
+        $this->assertStringContainsString('/ip hotspot host find where mac-address="'.self::MAC.'"', $s);
+        $this->assertStringContainsString(':local a "192.168.55.20"', $s);
+        $this->assertStringContainsString('mac-address="'.self::MAC.'" ip=$a', $s);
     }
 
     #[DataProvider('injeksi')]

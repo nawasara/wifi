@@ -39,11 +39,17 @@ php artisan db:seed --class="Nawasara\\Wifi\\Database\\Seeders\\PermissionSeeder
 | `wifi.point.update` | Edit a point and toggle status |
 | `wifi.point.delete` | Delete a point |
 
-## Citizen SSO login (spike, v0.1.9)
+## Citizen SSO login (spike, v0.1.9, fixed v0.1.10)
 
 Hotspot login with a citizen account (Google, realm `ponorogo-citizen`), so
 each session carries a name, an email and usage figures. This is a **spike**
 to prove the flow end to end; it will move to RADIUS.
+
+**Proven end to end on 14 Dec 2026** on the Kominfo test router: a phone
+logged in with Google and was put online as `W-<MAC>` on profile
+`sso-citizen`. Router-side material (config builder, API tool, hotspot pages)
+and the router settings that silently break the flow are in
+[`routeros/`](routeros/README.md).
 
 ```
 phone → MikroTik login page → "Masuk dengan Google"
@@ -52,8 +58,17 @@ phone → MikroTik login page → "Masuk dengan Google"
       → session row (pending) + citizen profile (JIT, nawasara/citizen)
 router scheduler, every 5 s: POST /nawasara-wifi/router/grants → RouterOS script
       → replaces the trial session with user W-<MAC> (status delivered)
+      → runs the usage report at once, so the session turns active in seconds
 router scheduler, every 60 s: POST /nawasara-wifi/router/usage → bytes + uptime (status active)
 ```
+
+The result page says "Tersambung" only on `active`. `delivered` means the
+router fetched the grant, not that the login on the router worked: on 14 Dec
+the page showed "Tersambung" while the router had rejected the login.
+
+The login step looks the device address up by MAC in the hotspot host table.
+With `address-pool` on the hotspot server, `$(ip)` from the login page is the
+translated address and `active login` fails with `unknown host IP`.
 
 Decisions that look wrong but are not:
 

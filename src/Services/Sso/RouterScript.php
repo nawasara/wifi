@@ -60,7 +60,10 @@ class RouterScript
             ":do { /ip hotspot user remove [find name=\"{$user}\"] } on-error={}",
             ":do { /ip hotspot user add name=\"{$user}\" password=\"{$password}\" profile=\"{$profile}\" comment=\"nawasara-sso\" } on-error={}",
             ":do { /ip hotspot active remove [find mac-address=\"{$mac}\"] } on-error={}",
-            ":do { /ip hotspot active login user=\"{$user}\" password=\"{$password}\" mac-address=\"{$mac}\" ip=\"{$ip}\" } on-error={}",
+            // Alamat dicari ulang dari tabel host lewat MAC. Bila server hotspot
+            // memakai address-pool, $(ip) di halaman login adalah alamat
+            // terjemahan yang tidak dikenal `active login` ("unknown host IP").
+            ":do { :local a \"{$ip}\"; :local h [/ip hotspot host find where mac-address=\"{$mac}\"]; :if ([:len \$h] > 0) do={ :set a [/ip hotspot host get [:pick \$h 0] address] }; /ip hotspot active login user=\"{$user}\" password=\"{$password}\" mac-address=\"{$mac}\" ip=\$a } on-error={}",
         ]);
     }
 
