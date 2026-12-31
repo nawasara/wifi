@@ -2,7 +2,7 @@
 
 Public WiFi point monitoring for the Nawasara superapp framework. It is a hotspot registry with location coordinates and connection status, meant to be shown on a map alongside CCTV points (`nawasara/cctv`).
 
-## Status v0.1.0
+## Status v0.1.11
 
 | Feature | Status |
 |---|---|
@@ -12,6 +12,8 @@ Public WiFi point monitoring for the Nawasara superapp framework. It is a hotspo
 | Quick status toggle from the table | ready |
 | Automatic status probe (ping/HTTP) | not built yet |
 | Map view (combined with CCTV) | not built yet, handled separately |
+| Citizen SSO login (Google) | ready, pull spike (see below) |
+| Login sessions page (who logged in, usage) | ready, read only |
 
 Connection status in v0.1.0 is set **manually** through CRUD (an admin toggle). There is no automatic probe yet. That would need an IP/host column plus probe logic, which can be added later without a large migration (the `status` and `status_changed_at` structure is already in place for it).
 
@@ -38,6 +40,7 @@ php artisan db:seed --class="Nawasara\\Wifi\\Database\\Seeders\\PermissionSeeder
 | `wifi.point.create` | Add a point |
 | `wifi.point.update` | Edit a point and toggle status |
 | `wifi.point.delete` | Delete a point |
+| `wifi.session.view` | View login sessions. Separate from `wifi.point.*` because rows hold a citizen's email and device |
 
 ## Citizen SSO login (spike, v0.1.9, fixed v0.1.10)
 
@@ -95,8 +98,24 @@ Table `nawasara_wifi_sso_sessions`: one row per login (router, mac, ip,
 keycloak_sub, email, name, citizen_profile_id, bytes_in, bytes_out,
 uptime_seconds, status).
 
+### Login sessions page
+
+`/nawasara-wifi/sessions` (menu WiFi Publik, Sesi Login) lists that table,
+newest first, with filters for WiFi point and status and a search on email,
+name or MAC. Decisions worth keeping:
+
+- **Read only, no delete.** Rows are usage records the system writes, not
+  data staff type in, so there is no typo to correct. Old rows go through a
+  scheduled prune (Roadmap), not a button.
+- **"Today" is a WIB day.** `app.timezone` is UTC; counting in UTC would put
+  a 06.00 WIB login under yesterday.
+- **Bytes use base 1024** (KB, MB, GB), matching what technicians see in
+  Winbox, so the panel and the router agree.
+- **Routers missing from config still show** under their raw key, so rows
+  from a renamed or removed router stay visible and filterable.
+
 ## Roadmap
 
 - **Auto-probe**: add an `ip_address`/`host` column plus a `wifi:probe` command (following the `cctv:probe` pattern) to update status automatically.
-- **Citizen SSO on RADIUS**: replace the pull spike with FreeRADIUS (rlm_rest → Nawasara) and RADIUS accounting; add an admin page for sessions and a retention prune.
+- **Citizen SSO on RADIUS**: replace the pull spike with FreeRADIUS (rlm_rest → Nawasara) and RADIUS accounting; add a retention prune for `nawasara_wifi_sso_sessions`.
 - **Map view**: an interactive map page that plots WiFi and CCTV markers (`nawasara/cctv` also already has coordinates) on a single map.

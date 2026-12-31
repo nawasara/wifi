@@ -15,6 +15,8 @@ class PermissionSeeder extends Seeder
             'wifi.point.create',
             'wifi.point.update',
             'wifi.point.delete',
+            // Terpisah dari wifi.point.*: sesi memuat email dan perangkat warga.
+            'wifi.session.view',
         ];
 
         foreach ($permissions as $permission) {

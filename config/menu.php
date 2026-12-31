@@ -17,6 +17,13 @@ return [
                 'permission' => 'wifi.point.view',
                 'navigate' => true,
             ],
+            [
+                'label' => 'Sesi Login',
+                'icon' => 'lucide-log-in',
+                'url' => url($prefix.'/sessions'),
+                'permission' => 'wifi.session.view',
+                'navigate' => true,
+            ],
         ],
     ],
 ];
